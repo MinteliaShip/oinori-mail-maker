@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>お祈りメールメーカー</title>
+<meta name="claude:search" content="名称を書き換えてジョークの不採用通知（お祈りメール）を作るアプリ。姓名、敬称、会社名、差出人を入力すると便箋の文面がその場で変わり、コピーできる。朱色の地に白い便箋が載った見た目。お祈りメールジェネレーター。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d63a2a,#4a120d);--panel:light-dark(#fff,#221513);--ink:light-dark(#1d1512,#f6ebe6);--line:light-dark(#8d7b75,#8f7770);--hi:light-dark(#ffe27a,#6b4a00);--rule:light-dark(#f0d9d3,#46302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:28px 16px 48px}
+h1{font:700 clamp(30px,6vw,46px)/1.15 "Shippori Mincho","Hiragino Mincho ProN",serif;color:#fff;margin:0 0 20px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>お祈りメールメーカー</h1>
+<style>
+.g{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+form,.paper{background:var(--panel);border-radius:4px;padding:20px}
+form{display:grid;gap:14px}
+label{display:block;font-weight:700;font-size:15px}
+input[type=text]{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:transparent;font-size:16px;font-weight:400}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:#d63a2a;flex:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:4px;background:transparent;font-weight:700;cursor:pointer}
+#copy{background:#1d1512;color:#fff;border-color:#1d1512;flex:1 1 160px}
+.paper{padding:clamp(22px,4vw,44px);box-shadow:0 10px 0 #0003}
+#out{font:500 17px/2 "Shippori Mincho","Hiragino Mincho ProN",serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;max-height:max(240px,50vh);max-height:max(240px,50svh);overflow-y:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--rule);padding-bottom:12px}
+#out mark{background:var(--hi);color:inherit;padding:0 2px}
+#msg{min-height:1.6em;margin:8px 0 0;font-size:14px}
+</style>
+<div class="g">
+<section class="paper" aria-label="できあがった文面">
+<p id="out" tabindex="0"></p>
+<div class="row"><button type="button" id="copy">文面をコピー</button></div>
+<p id="msg" role="status"></p>
+</section>
+<form id="f">
+<div class="two"><label>姓<input type="text" id="sei" maxlength="40" autocomplete="off"></label>
+<label>名<input type="text" id="mei" maxlength="40" autocomplete="off"></label></div>
+<label>敬称<input type="text" id="hon" maxlength="10" autocomplete="off"></label>
+<label>会社名<input type="text" id="org" maxlength="60" autocomplete="off"></label>
+<label>差出人<input type="text" id="from" maxlength="60" autocomplete="off"></label>
+<label class="ck"><input type="checkbox" id="joke" checked>末尾に「ジョークです」と入れる</label>
+<div class="row"><button type="button" id="clear">名称を空にする</button><button type="button" id="reset">最初の例に戻す</button></div>
+</form>
+</div></main>
+<script>{
+const $=i=>document.getElementById(i),ids=['sei','mei','hon','org','from'],KEY='oinori-v1';
+const base={v:4,sei:'ビッチ君',mei:'弐',hon:'様',org:'株式会社ゴエンナッシング',from:'採用担当 Claude Opus 5.6',joke:true};
+const parts=s=>[[s.sei||(s.mei?'':'〇〇')],s.sei&&s.mei?' ':'',[s.mei],' ',[s.hon],'\n\n',[s.org||'〇〇株式会社'],'の',[s.from||'採用担当'],'です。\nご応募、ありがとうございました。うれしかったです。\n\nで、結果なんですが。\n社内で三日三晩、話し合いました。\n途中でピザも頼みました。\nそれでも答えは変わらず、今回は「ご縁なし」です。\nごめんなさい。\n\n',[s.sei||s.mei||'〇〇'],'様が悪いわけではありません。\nたぶん、うちの椅子が足りないだけです。\n\nお祈りはしません。\nそのかわり、',[s.sei||s.mei||'〇〇'],'様の次の面接の日が晴れるように、\n全員でてるてる坊主を作っておきます。\n\nでは、どうかお元気で。',s.joke?'\n\n※この文面はジョークです。実際の選考とは関係ありません。':''];
+const get=()=>{const s={v:4,joke:$('joke').checked};ids.forEach(i=>s[i]=$(i).value.trim());return s};
+const set=s=>{if(!('sei' in s)){const [a,...b]=(s.to||'').trim().split(/\s+/);s={...s,sei:a,mei:b.join(' ')}}if(!(s.v>=4)&&s.from==='採用担当')s={...s,from:base.from};if(!(s.v>=3))s={...s,org:base.org};ids.forEach(i=>$(i).value=s[i]??'');$('joke').checked=s.joke!==false;draw()};
+const text=()=>parts(get()).flat().join('');
+function draw(){
+  $('out').replaceChildren(...parts(get()).map(p=>{if(!Array.isArray(p))return p;const m=document.createElement('mark');m.textContent=p[0];return p[0]?m:''}));
+  $('msg').textContent='';
+  try{localStorage.setItem(KEY,JSON.stringify(get()))}catch{}
+}
+$('f').addEventListener('input',draw);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('reset').onclick=()=>set(base);
+$('clear').onclick=()=>{set({...base,sei:'',mei:'',org:'',joke:$('joke').checked});$('sei').focus()};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(text());$('msg').textContent='コピーしました'}
+  catch{const r=document.createRange();r.selectNodeContents($('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('msg').textContent='自動でコピーできませんでした。選択された文面を長押しなどでコピーしてください'}
+};
+let saved;try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+set(saved||base);
+const hot=window.claude?.hot;
+hot?.snapshot?.(get);
+hot?.ready?.(d=>{if(d&&('sei' in d||'to' in d))set(d)});
+}</script>
+</body></html>
