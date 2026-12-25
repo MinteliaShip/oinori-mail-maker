@@ -50,10 +50,10 @@ button{min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius
 </div></main>
 <script>{
 const $=i=>document.getElementById(i),ids=['sei','mei','hon','org','from'],KEY='oinori-v1';
-const base={v:4,sei:'ビッチ君',mei:'弐',hon:'様',org:'株式会社ゴエンナッシング',from:'採用担当 Claude Opus 5.6',joke:true};
+const base={v:5,sei:'ミンティア',mei:'輸送艦',hon:'様',org:'株式会社ゴエンナッシング',from:'採用担当 Claude Opus 5.6',joke:true};
 const parts=s=>[[s.sei||(s.mei?'':'〇〇')],s.sei&&s.mei?' ':'',[s.mei],' ',[s.hon],'\n\n',[s.org||'〇〇株式会社'],'の',[s.from||'採用担当'],'です。\nご応募、ありがとうございました。うれしかったです。\n\nで、結果なんですが。\n社内で三日三晩、話し合いました。\n途中でピザも頼みました。\nそれでも答えは変わらず、今回は「ご縁なし」です。\nごめんなさい。\n\n',[s.sei||s.mei||'〇〇'],'様が悪いわけではありません。\nたぶん、うちの椅子が足りないだけです。\n\nお祈りはしません。\nそのかわり、',[s.sei||s.mei||'〇〇'],'様の次の面接の日が晴れるように、\n全員でてるてる坊主を作っておきます。\n\nでは、どうかお元気で。',s.joke?'\n\n※この文面はジョークです。実際の選考とは関係ありません。':''];
-const get=()=>{const s={v:4,joke:$('joke').checked};ids.forEach(i=>s[i]=$(i).value.trim());return s};
-const set=s=>{if(!('sei' in s)){const [a,...b]=(s.to||'').trim().split(/\s+/);s={...s,sei:a,mei:b.join(' ')}}if(!(s.v>=4)&&s.from==='採用担当')s={...s,from:base.from};if(!(s.v>=3))s={...s,org:base.org};ids.forEach(i=>$(i).value=s[i]??'');$('joke').checked=s.joke!==false;draw()};
+const get=()=>{const s={v:5,joke:$('joke').checked};ids.forEach(i=>s[i]=$(i).value.trim());return s};
+const set=s=>{if(!('sei' in s)){const [a,...b]=(s.to||'').trim().split(/\s+/);s={...s,sei:a,mei:b.join(' ')}}if(!(s.v>=5))s={...s,sei:base.sei,mei:base.mei};if(!(s.v>=4)&&s.from==='採用担当')s={...s,from:base.from};if(!(s.v>=3))s={...s,org:base.org};ids.forEach(i=>$(i).value=s[i]??'');$('joke').checked=s.joke!==false;draw()};
 const text=()=>parts(get()).flat().join('');
 function draw(){
   $('out').replaceChildren(...parts(get()).map(p=>{if(!Array.isArray(p))return p;const m=document.createElement('mark');m.textContent=p[0];return p[0]?m:''}));
